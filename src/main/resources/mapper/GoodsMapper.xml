@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cruddemo3.mapper.GoodsMapper">
+
+    <!-- 复杂结果集映射：商品 + 关联卖家（association）+ 关联标签（collection，一对多） -->
+    <resultMap id="GoodsDetailMap" type="Goods">
+        <id property="id" column="g_id"/>
+        <result property="userId" column="g_user_id"/>
+        <result property="title" column="g_title"/>
+        <result property="description" column="g_description"/>
+        <result property="price" column="g_price"/>
+        <result property="status" column="g_status"/>
+        <result property="createdAt" column="g_created_at"/>
+        <association property="seller" javaType="User">
+            <id property="id" column="u_id"/>
+            <result property="username" column="u_username"/>
+            <result property="phone" column="u_phone"/>
+        </association>
+        <collection property="tags" ofType="Tag">
+            <id property="id" column="t_id"/>
+            <result property="name" column="t_name"/>
+        </collection>
+    </resultMap>
+
+    <sql id="detailSelect">
+        SELECT g.id          AS g_id,
+               g.user_id     AS g_user_id,
+               g.title       AS g_title,
+               g.description AS g_description,
+               g.price       AS g_price,
+               g.status      AS g_status,
+               g.created_at  AS g_created_at,
+               u.id          AS u_id,
+               u.username    AS u_username,
+               u.phone       AS u_phone,
+               t.id          AS t_id,
+               t.name        AS t_name
+        FROM t_goods g
+                 LEFT JOIN t_user u ON u.id = g.user_id
+                 LEFT JOIN t_goods_tag gt ON gt.goods_id = g.id
+                 LEFT JOIN t_tag t ON t.id = gt.tag_id
+    </sql>
+
+    <select id="findDetailById" resultMap="GoodsDetailMap">
+        <include refid="detailSelect"/>
+        WHERE g.id = #{id}
+        ORDER BY t.id
+    </select>
+
+    <!-- 分页列表：避免标签一对多造成行数放大影响 LIMIT 分页，仅关联卖家 -->
+    <resultMap id="GoodsPageMap" type="Goods">
+        <id property="id" column="g_id"/>
+        <result property="userId" column="g_user_id"/>
+        <result property="title" column="g_title"/>
+        <result property="description" column="g_description"/>
+        <result property="price" column="g_price"/>
+        <result property="status" column="g_status"/>
+        <result property="createdAt" column="g_created_at"/>
+        <association property="seller" javaType="User">
+            <result property="username" column="g_seller_name"/>
+        </association>
+    </resultMap>
+
+    <select id="selectPage" resultMap="GoodsPageMap">
+        SELECT g.id          AS g_id,
+               g.user_id     AS g_user_id,
+               g.title       AS g_title,
+               g.description AS g_description,
+               g.price       AS g_price,
+               g.status      AS g_status,
+               g.created_at  AS g_created_at,
+               u.username    AS g_seller_name
+        FROM t_goods g
+                 LEFT JOIN t_user u ON u.id = g.user_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (g.title LIKE CONCAT('%', #{keyword}, '%')
+                OR g.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND g.status = #{status}
+            </if>
+            <if test="minPrice != null">
+                AND g.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND g.price &lt;= #{maxPrice}
+            </if>
+        </where>
+        ORDER BY g.created_at DESC, g.id DESC
+        LIMIT #{offset}, #{limitSize}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM t_goods g
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (g.title LIKE CONCAT('%', #{keyword}, '%')
+                OR g.description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND g.status = #{status}
+            </if>
+            <if test="minPrice != null">
+                AND g.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND g.price &lt;= #{maxPrice}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO t_goods (user_id, title, description, price, status)
+        VALUES (#{userId}, #{title}, #{description}, #{price}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE t_goods
+        SET title       = #{title},
+            description = #{description},
+            price       = #{price},
+            status      = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM t_goods WHERE id = #{id}
+    </delete>
+
+</mapper>

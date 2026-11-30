@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cruddemo3.mapper.TagMapper">
+
+    <select id="findAll" resultType="Tag">
+        SELECT id, name FROM t_tag ORDER BY id
+    </select>
+
+    <select id="findByName" resultType="Tag">
+        SELECT id, name FROM t_tag WHERE name = #{name}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO t_tag (name) VALUES (#{name})
+    </insert>
+
+    <delete id="deleteByGoodsId">
+        DELETE FROM t_goods_tag WHERE goods_id = #{goodsId}
+    </delete>
+
+    <insert id="insertGoodsTag">
+        INSERT INTO t_goods_tag (goods_id, tag_id) VALUES (#{goodsId}, #{tagId})
+    </insert>
+
+</mapper>

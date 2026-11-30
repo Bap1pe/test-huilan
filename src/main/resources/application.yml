@@ -1,0 +1,33 @@
+# 服务端口
+server:
+  port: 8082
+
+spring:
+  datasource:
+    # 数据库连接信息：serverTimezone=Asia/Shanghai 解决时区问题，避免时间字段偏移 8 小时
+    url: jdbc:mysql://localhost:3306/cruddemo3_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  # Mapper.xml 扫描路径（接口与 SQL 分离）
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类别名包：XML 中可直接写类名
+  type-aliases-package: com.example.cruddemo3.entity
+  configuration:
+    # 下划线转驼峰：product_name -> productName
+    map-underscore-to-camel-case: true
+
+jwt:
+  secret: cruddemo3-jwt-secret-key-please-change-in-production-2026
+  access-expiration-ms: 7200000
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+springdoc:
+  api-docs:
+    enabled: true

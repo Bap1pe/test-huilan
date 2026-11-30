@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cruddemo3.mapper.OrderMapper">
+
+    <!-- 订单复杂结果集映射：买家（association）+ 商品（association） -->
+    <resultMap id="OrderMap" type="Order">
+        <id property="id" column="o_id"/>
+        <result property="buyerId" column="o_buyer_id"/>
+        <result property="goodsId" column="o_goods_id"/>
+        <result property="amount" column="o_amount"/>
+        <result property="remark" column="o_remark"/>
+        <result property="createdAt" column="o_created_at"/>
+        <association property="buyer" javaType="User">
+            <id property="id" column="b_id"/>
+            <result property="username" column="b_username"/>
+        </association>
+        <association property="goods" javaType="Goods">
+            <id property="id" column="g_id"/>
+            <result property="title" column="g_title"/>
+            <result property="price" column="g_price"/>
+            <result property="status" column="g_status"/>
+        </association>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO t_order (buyer_id, goods_id, amount, remark)
+        VALUES (#{buyerId}, #{goodsId}, #{amount}, #{remark})
+    </insert>
+
+    <select id="findByBuyerId" resultMap="OrderMap">
+        SELECT o.id          AS o_id,
+               o.buyer_id    AS o_buyer_id,
+               o.goods_id    AS o_goods_id,
+               o.amount      AS o_amount,
+               o.remark      AS o_remark,
+               o.created_at  AS o_created_at,
+               b.id          AS b_id,
+               b.username    AS b_username,
+               g.id          AS g_id,
+               g.title       AS g_title,
+               g.price       AS g_price,
+               g.status      AS g_status
+        FROM t_order o
+                 LEFT JOIN t_user b ON b.id = o.buyer_id
+                 LEFT JOIN t_goods g ON g.id = o.goods_id
+        WHERE o.buyer_id = #{buyerId}
+        ORDER BY o.created_at DESC, o.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>cruddemo3 跨域验证页面（需运行在 http://127.0.0.1:5500）</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 700px; margin: 24px auto; }
+        button { margin: 4px; padding: 8px 16px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+        .ok { color: #2a7; font-weight: bold; }
+        .fail { color: #d33; font-weight: bold; }
+    </style>
+</head>
+<body>
+<h1>CORS 跨域验证</h1>
+<p>请将本文件通过 VSCode Live Server（默认 http://127.0.0.1:5500）打开后点击测试。
+   页面来源 <code>http://127.0.0.1:5500</code>，请求后端 <code>http://localhost:8082</code>，无跨域错误即为通过。</p>
+
+<p>
+    <button onclick="testGet()">GET 商品列表</button>
+    <button onclick="testPost()">POST 发布商品（需 Token）</button>
+    <button onclick="testPut()">PUT 修改手机号（需 Token，@Phone 校验）</button>
+    <button onclick="testDelete()">DELETE 未授权删除（预期 401）</button>
+</p>
+
+<h2>结果</h2>
+<pre id="output">点击按钮测试…</pre>
+
+<script>
+    const BASE = 'http://localhost:8082';
+    let token = null;
+
+    function show(title, data, ok) {
+        document.getElementById('output').textContent =
+            title + '：' + (ok ? '✅ 成功（无跨域错误）' : '❌ 失败') + '\n' + JSON.stringify(data, null, 2);
+    }
+
+    async function request(url, options = {}) {
+        const headers = {'Content-Type': 'application/json'};
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const resp = await fetch(BASE + url, {...options, headers, credentials: 'include'});
+        return resp.json();
+    }
+
+    async function testGet() {
+        try {
+            const data = await request('/api/v1/goods?page=1&size=5');
+            show('GET /api/v1/goods', data, data.code === 200);
+        } catch (e) {
+            show('GET /api/v1/goods', String(e), false);
+        }
+    }
+
+    async function testPost() {
+        try {
+            // 先登录拿 Token（zhangsan / 123456，见 init.sql 演示数据）
+            const login = await request('/api/v1/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({username: 'zhangsan', password: '123456'})
+            });
+            if (login.code !== 200) return show('POST 登录', login, false);
+            token = login.data.token;
+            const data = await request('/api/v1/goods', {
+                method: 'POST',
+                body: JSON.stringify({title: '跨域测试商品', description: '来自 5500 页面', price: 1.5, tagNames: ['生活用品']})
+            });
+            show('POST /api/v1/goods', data, data.code === 200);
+        } catch (e) {
+            show('POST /api/v1/goods', String(e), false);
+        }
+    }
+
+    async function testPut() {
+        try {
+            if (!token) await testPost();
+            const data = await request('/api/v1/users/me/phone?phone=13812345678', {method: 'PUT'});
+            show('PUT /api/v1/users/me/phone', data, data.code === 200);
+        } catch (e) {
+            show('PUT /api/v1/users/me/phone', String(e), false);
+        }
+    }
+
+    async function testDelete() {
+        try {
+            // 不带 Token 的 DELETE → 预期返回 401，说明拦截器生效
+            const resp = await fetch(BASE + '/api/v1/goods/1', {method: 'DELETE'});
+            const data = await resp.json();
+            show('DELETE /api/v1/goods/1（预期 401）', data, data.code === 401);
+        } catch (e) {
+            show('DELETE /api/v1/goods/1', String(e), false);
+        }
+    }
+</script>
+</body>
+</html>
