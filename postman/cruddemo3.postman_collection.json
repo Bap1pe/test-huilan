@@ -1,0 +1,337 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-cruddemo3-api-tests-0001",
+    "name": "cruddemo3 接口测试（正常+异常）",
+    "description": "校园二手交易平台接口测试集合。覆盖正常场景与异常场景：登录/注册、商品 CRUD、@Phone 校验、业务错误、401 鉴权、参数错误、系统错误、CORS。\n使用：先运行“01 认证 / 登录成功”，脚本会自动把 token 存入集合变量，后续请求自动携带。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8082"},
+    {"key": "token", "value": ""},
+    {"key": "goodsId", "value": "1"},
+    {"key": "username", "value": "zhangsan"},
+    {"key": "password", "value": "123456"}
+  ],
+  "item": [
+    {
+      "name": "01 认证",
+      "item": [
+        {
+          "name": "登录成功（正常）- 自动保存 Token",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "pm.test('返回Token', () => pm.expect(body.data.token).to.be.a('string').and.not.empty);",
+            "if (body.code === 200) pm.collectionVariables.set('token', body.data.token);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "密码错误（异常）- 业务码1008",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('业务码1008', () => pm.expect(body.code).to.eql(1008));",
+            "pm.test('提示用户名或密码错误', () => pm.expect(body.msg).to.include('用户名或密码错误'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"zhangsan\",\n  \"password\": \"wrong-password\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "参数为空（异常）- code400字段级提示",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=400', () => pm.expect(body.code).to.eql(400));",
+            "pm.test('字段级提示', () => pm.expect(body.msg).to.include('不能为空'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"\",\n  \"password\": \"\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "JSON格式错误（异常）- code400",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('请求体格式错误提示', () => pm.expect(body.msg).to.include('请求体格式错误'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{bad json", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "注册-合法手机号（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('注册成功', () => pm.expect(body.code).to.eql(200));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"pmuser001\",\n  \"password\": \"123456\",\n  \"phone\": \"13812345678\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "注册-非法手机号（异常）- @Phone校验",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=400', () => pm.expect(body.code).to.eql(400));",
+            "pm.test('手机号格式不正确', () => pm.expect(body.msg).to.include('手机号格式不正确'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"pmuser002\",\n  \"password\": \"123456\",\n  \"phone\": \"12345678901\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 商品-正常场景",
+      "item": [
+        {
+          "name": "分页查询商品（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "pm.test('分页结构', () => pm.expect(body.data).to.have.property('list').and.have.property('total'));"
+          ]}}],
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/goods?page=1&size=10"}
+        },
+        {
+          "name": "商品详情（正常）- resultMap含卖家与标签",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "pm.test('含卖家信息', () => pm.expect(body.data.seller).to.have.property('username'));"
+          ]}}],
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/goods/1"}
+        },
+        {
+          "name": "发布商品（正常）- 自动保存goodsId",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "if (body.code === 200) pm.collectionVariables.set('goodsId', body.data.id);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Postman测试商品\",\n  \"description\": \"接口测试发布\",\n  \"price\": 9.9,\n  \"tagNames\": [\"数码\"]\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods"
+          }
+        },
+        {
+          "name": "更新商品（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('code=200', () => pm.expect(pm.response.json().code).to.eql(200));"
+          ]}}],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Postman测试商品-已更新\",\n  \"price\": 8.8\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods/{{goodsId}}"
+          }
+        },
+        {
+          "name": "删除商品（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('code=200', () => pm.expect(pm.response.json().code).to.eql(200));"
+          ]}}],
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": "{{baseUrl}}/api/v1/goods/{{goodsId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 商品-异常场景",
+      "item": [
+        {
+          "name": "未登录发布商品（异常）- 401",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+            "pm.test('code=401', () => pm.expect(body.code).to.eql(401));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"未登录\",\n  \"price\": 1\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods"
+          }
+        },
+        {
+          "name": "价格非法（异常）- 参数校验400",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=400', () => pm.expect(body.code).to.eql(400));",
+            "pm.test('字段级提示', () => pm.expect(body.msg).to.include('价格必须大于0'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"非法价格\",\n  \"price\": -1\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods"
+          }
+        },
+        {
+          "name": "商品不存在（异常）- 业务码1004",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('业务码1004', () => pm.expect(body.code).to.eql(1004));"
+          ]}}],
+          "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/goods/999999"}
+        },
+        {
+          "name": "更新他人商品（异常）- 业务码1006",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('业务码1006', () => pm.expect(body.code).to.eql(1006));"
+          ]}}],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"无权修改\",\n  \"price\": 1\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods/3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 用户与@Phone校验",
+      "item": [
+        {
+          "name": "当前用户信息（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('code=200', () => pm.expect(pm.response.json().code).to.eql(200));"
+          ]}}],
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/api/v1/users/me"}
+        },
+        {
+          "name": "修改手机号-合法（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('code=200', () => pm.expect(pm.response.json().code).to.eql(200));"
+          ]}}],
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/api/v1/users/me/phone?phone=13912345678"}
+        },
+        {
+          "name": "修改手机号-非法（异常）- @Phone参数校验",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=400', () => pm.expect(body.code).to.eql(400));",
+            "pm.test('手机号格式不正确', () => pm.expect(body.msg).to.include('手机号格式不正确'));"
+          ]}}],
+          "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/api/v1/users/me/phone?phone=12345678901"}
+        }
+      ]
+    },
+    {
+      "name": "05 订单",
+      "item": [
+        {
+          "name": "下单成功（正常）- 购买他人商品",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "pm.test('订单含金额', () => pm.expect(body.data).to.have.property('amount'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"goodsId\": 3,\n  \"remark\": \"Postman测试下单\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "购买自己商品（异常）- 业务码1007",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('业务码1007', () => pm.expect(pm.response.json().code).to.eql(1007));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"goodsId\": 1\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "缺少goodsId（异常）- 参数校验400",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=400', () => pm.expect(body.code).to.eql(400));",
+            "pm.test('提示goodsId', () => pm.expect(body.msg).to.include('goodsId'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "我的订单（正常）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('code=200', () => pm.expect(pm.response.json().code).to.eql(200));"
+          ]}}],
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/api/v1/orders/me"}
+        }
+      ]
+    },
+    {
+      "name": "06 鉴权与跨域",
+      "item": [
+        {
+          "name": "无效Token（异常）- 401",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+            "pm.test('code=401', () => pm.expect(pm.response.json().code).to.eql(401));"
+          ]}}],
+          "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer invalid-token"}], "url": "{{baseUrl}}/api/v1/orders/me"}
+        },
+        {
+          "name": "未登录删除（异常）- 401",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+          ]}}],
+          "request": {"method": "DELETE", "url": "{{baseUrl}}/api/v1/goods/1"}
+        },
+        {
+          "name": "CORS预检（正常）- 允许5500跨域",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+            "pm.test('允许来源', () => pm.response.to.have.header('Access-Control-Allow-Origin', 'http://127.0.0.1:5500'));",
+            "pm.test('允许携带Cookie', () => pm.response.to.have.header('Access-Control-Allow-Credentials', 'true'));"
+          ]}}],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {"key": "Origin", "value": "http://127.0.0.1:5500"},
+              {"key": "Access-Control-Request-Method", "value": "POST"},
+              {"key": "Access-Control-Request-Headers", "value": "authorization,content-type"}
+            ],
+            "url": "{{baseUrl}}/api/v1/goods"
+          }
+        }
+      ]
+    }
+  ]
+}
