@@ -19,7 +19,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 @Repeatable(Phone.List.class)
-@Constraint(validatedBy = PhoneValidator.class)
+@Constraint(validatedBy = PhoneValidator.class)//引入元注解
 public @interface Phone {
 
     /** 校验失败提示信息，可自定义 */

@@ -12,6 +12,8 @@ import com.example.cruddemo3.mapper.GoodsMapper;
 import com.example.cruddemo3.mapper.TagMapper;
 import com.example.cruddemo3.mapper.UserMapper;
 import com.example.cruddemo3.service.GoodsService;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,11 +33,19 @@ public class GoodsServiceImpl implements GoodsService {
 
     @Override
     public PageResult<Goods> page(GoodsQueryRequest query) {
-        long total = goodsMapper.countPage(query);
-        List<Goods> list = total == 0 ? List.of() : goodsMapper.selectPage(query);
-        return new PageResult<>(list, total,
-                query.getPage() == null ? 1 : query.getPage(),
-                query.getLimitSize());
+        // 1. 规整分页参数：页码最小 1，每页条数默认 10、上限 100
+        int pageNum = query.getPage() == null || query.getPage() < 1 ? 1 : query.getPage();
+        int pageSize = query.getSize() == null || query.getSize() < 1 ? 10 : Math.min(query.getSize(), 100);
+
+        // 2. 开启分页：PageHelper 把参数放进 ThreadLocal，拦截器随后自动改写 SQL
+        PageHelper.startPage(pageNum, pageSize);
+
+        // 3. 紧挨着执行查询，PageHelper 会自动补 LIMIT 并先跑一条 count
+        List<Goods> list = goodsMapper.selectPage(query);
+
+        // 4. 从 Page 里取总数和实际页码（reasonable=true 时页码可能被插件修正）
+        PageInfo<Goods> pageInfo = new PageInfo<>(list);
+        return new PageResult<>(list, pageInfo.getTotal(), pageInfo.getPageNum(), pageInfo.getPageSize());
     }
 
     @Override

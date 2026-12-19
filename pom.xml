@@ -40,6 +40,13 @@
             <version>3.0.3</version>
         </dependency>
 
+        <!-- PageHelper：MyBatis 分页插件，自动拼接 LIMIT 并执行 count 查询 -->
+        <dependency>
+            <groupId>com.github.pagehelper</groupId>
+            <artifactId>pagehelper-spring-boot-starter</artifactId>
+            <version>2.1.0</version>
+        </dependency>
+
         <!-- MySQL Driver -->
         <dependency>
             <groupId>com.mysql</groupId>

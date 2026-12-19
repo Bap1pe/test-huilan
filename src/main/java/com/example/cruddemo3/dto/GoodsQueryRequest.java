@@ -5,6 +5,8 @@ import java.math.BigDecimal;
 
 /**
  * 商品分页查询条件（动态条件筛选 + 分页）。
+ * 分页本身交给 PageHelper：本类只承载页码、每页条数和业务筛选条件，
+ * 不再自己计算 offset / limit。
  */
 @Schema(description = "商品分页查询条件")
 public class GoodsQueryRequest {
@@ -44,15 +46,4 @@ public class GoodsQueryRequest {
 
     public BigDecimal getMaxPrice() { return maxPrice; }
     public void setMaxPrice(BigDecimal maxPrice) { this.maxPrice = maxPrice; }
-
-    /** LIMIT 起始位置 = (page-1) * size */
-    public int getOffset() {
-        int p = page == null || page < 1 ? 1 : page;
-        int s = size == null || size < 1 ? 10 : size;
-        return (p - 1) * s;
-    }
-
-    public int getLimitSize() {
-        return size == null || size < 1 ? 10 : Math.min(size, 100);
-    }
 }

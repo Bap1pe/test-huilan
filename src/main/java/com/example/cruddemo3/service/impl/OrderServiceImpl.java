@@ -45,6 +45,13 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException(ErrorCode.CANNOT_BUY_OWN_GOODS, "不能购买自己发布的商品");
         }
 
+        // 抢占商品：条件更新 status 0 -> 1，靠数据库行锁保证并发下只有一个买家能成功。
+        // 放在插订单之前，抢不到就不用白插一条订单；若后续插入失败，事务回滚会把状态还原。
+        int affected = goodsMapper.markSold(goods.getId());
+        if (affected == 0) {
+            throw new BusinessException(ErrorCode.GOODS_NOT_ON_SALE, "商品已被他人购买，请刷新后重试");
+        }
+
         Order order = new Order();
         order.setBuyerId(buyer.getId());
         order.setGoodsId(goods.getId());
@@ -52,9 +59,6 @@ public class OrderServiceImpl implements OrderService {
         order.setRemark(request.getRemark());
         orderMapper.insert(order);
 
-        // 下单成功后商品置为已售
-        goods.setStatus(Goods.STATUS_SOLD);
-        goodsMapper.update(goods);
         return order;
     }
 

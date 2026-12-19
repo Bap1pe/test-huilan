@@ -8,9 +8,9 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Knife4j / OpenAPI 文档配置：
- * 启动后访问 http://localhost:8082/doc.html 查看在线 API 文档。
+/*
+  Knife4j / OpenAPI 文档配置：
+  启动后访问 http://localhost:8082/doc.html 查看在线 API 文档。
  */
 @Configuration
 public class OpenApiConfig {
@@ -27,9 +27,10 @@ public class OpenApiConfig {
                         .version("1.0"))
                 .components(new Components().addSecuritySchemes(SECURITY_SCHEME_NAME,
                         new SecurityScheme()
-                                .type(SecurityScheme.Type.HTTP)
-                                .scheme("bearer")
-                                .bearerFormat("JWT")))
+                                .type(SecurityScheme.Type.APIKEY)
+                                .in(SecurityScheme.In.HEADER)
+                                .name("Authorization")
+                                .description("值填 Bearer <token>，注意 Bearer 后有一个空格")))
                 .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME));
     }
 }

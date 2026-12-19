@@ -48,7 +48,8 @@
         ORDER BY t.id
     </select>
 
-    <!-- 分页列表：避免标签一对多造成行数放大影响 LIMIT 分页，仅关联卖家 -->
+    <!-- 分页列表：SQL 里不写 LIMIT，PageHelper 拦截后自动追加；
+         仍只关联卖家、不关联标签，避免一对多造成的行放大让分页数量失真 -->
     <resultMap id="GoodsPageMap" type="Goods">
         <id property="id" column="g_id"/>
         <result property="userId" column="g_user_id"/>
@@ -89,27 +90,6 @@
             </if>
         </where>
         ORDER BY g.created_at DESC, g.id DESC
-        LIMIT #{offset}, #{limitSize}
-    </select>
-
-    <select id="countPage" resultType="long">
-        SELECT COUNT(*)
-        FROM t_goods g
-        <where>
-            <if test="keyword != null and keyword != ''">
-                AND (g.title LIKE CONCAT('%', #{keyword}, '%')
-                OR g.description LIKE CONCAT('%', #{keyword}, '%'))
-            </if>
-            <if test="status != null">
-                AND g.status = #{status}
-            </if>
-            <if test="minPrice != null">
-                AND g.price &gt;= #{minPrice}
-            </if>
-            <if test="maxPrice != null">
-                AND g.price &lt;= #{maxPrice}
-            </if>
-        </where>
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
@@ -129,5 +109,14 @@
     <delete id="delete">
         DELETE FROM t_goods WHERE id = #{id}
     </delete>
+
+    <!-- 条件更新：0 = Goods.STATUS_ON_SALE，1 = Goods.STATUS_SOLD。
+         只有商品当前仍在售才会更新成功（返回 1），并发下单时靠行锁保证只有一个买家抢到 -->
+    <update id="markSold">
+        UPDATE t_goods
+        SET status = 1
+        WHERE id = #{id}
+          AND status = 0
+    </update>
 
 </mapper>

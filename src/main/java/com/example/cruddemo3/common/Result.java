@@ -2,8 +2,8 @@ package com.example.cruddemo3.common;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * 统一响应结构：code + msg + data
+/*
+ 统一响应结构：code + msg + data
  */
 @Schema(description = "统一响应结构")
 public class Result<T> {

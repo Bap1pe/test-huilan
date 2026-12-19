@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a1b2c3d4-cruddemo3-api-tests-0001",
     "name": "cruddemo3 接口测试（正常+异常）",
-    "description": "校园二手交易平台接口测试集合。覆盖正常场景与异常场景：登录/注册、商品 CRUD、@Phone 校验、业务错误、401 鉴权、参数错误、系统错误、CORS。\n使用：先运行“01 认证 / 登录成功”，脚本会自动把 token 存入集合变量，后续请求自动携带。",
+    "description": "校园二手交易平台接口测试集合。覆盖正常场景与异常场景：登录/注册、商品 CRUD、@Phone 校验、业务错误、401 鉴权、参数错误、系统错误、CORS。\n使用：按分组顺序运行。登录成功会把 token 存入集合变量；注册用户名带 {{$timestamp}}，订单分组自带“准备”请求创建待购商品，整份集合可反复运行，不依赖固定商品 ID。",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,7 +10,10 @@
     {"key": "token", "value": ""},
     {"key": "goodsId", "value": "1"},
     {"key": "username", "value": "zhangsan"},
-    {"key": "password", "value": "123456"}
+    {"key": "password", "value": "123456"},
+    {"key": "secondToken", "value": ""},
+    {"key": "orderGoodsId", "value": ""},
+    {"key": "ownGoodsId", "value": ""}
   ],
   "item": [
     {
@@ -82,7 +85,7 @@
           "request": {
             "method": "POST",
             "header": [{"key": "Content-Type", "value": "application/json"}],
-            "body": {"mode": "raw", "raw": "{\n  \"username\": \"pmuser001\",\n  \"password\": \"123456\",\n  \"phone\": \"13812345678\"\n}", "options": {"raw": {"language": "json"}}},
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"pmuser{{$timestamp}}\",\n  \"password\": \"123456\",\n  \"phone\": \"13812345678\"\n}", "options": {"raw": {"language": "json"}}},
             "url": "{{baseUrl}}/api/v1/auth/register"
           }
         },
@@ -248,7 +251,50 @@
       "name": "05 订单",
       "item": [
         {
-          "name": "下单成功（正常）- 购买他人商品",
+          "name": "准备-1：lisi 登录（保存 secondToken）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "pm.test('返回Token', () => pm.expect(body.data.token).to.be.a('string').and.not.empty);",
+            "if (body.code === 200) pm.collectionVariables.set('secondToken', body.data.token);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"lisi\",\n  \"password\": \"123456\"\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "准备-2：lisi 发布待购商品（保存 orderGoodsId）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "if (body.code === 200) pm.collectionVariables.set('orderGoodsId', body.data.id);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{secondToken}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Postman下单测试商品\",\n  \"description\": \"由 lisi 发布，供 zhangsan 下单\",\n  \"price\": 6.66,\n  \"tagNames\": [\"数码\"]\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods"
+          }
+        },
+        {
+          "name": "准备-3：zhangsan 发布自购测试商品（保存 ownGoodsId）",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
+            "if (body.code === 200) pm.collectionVariables.set('ownGoodsId', body.data.id);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Postman自购测试商品\",\n  \"description\": \"用于验证不能购买自己发布的商品\",\n  \"price\": 1.00,\n  \"tagNames\": [\"生活用品\"]\n}", "options": {"raw": {"language": "json"}}},
+            "url": "{{baseUrl}}/api/v1/goods"
+          }
+        },
+        {
+          "name": "下单成功（正常）- 购买 lisi 发布的商品",
           "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
             "const body = pm.response.json();",
             "pm.test('code=200', () => pm.expect(body.code).to.eql(200));",
@@ -257,7 +303,7 @@
           "request": {
             "method": "POST",
             "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
-            "body": {"mode": "raw", "raw": "{\n  \"goodsId\": 3,\n  \"remark\": \"Postman测试下单\"\n}", "options": {"raw": {"language": "json"}}},
+            "body": {"mode": "raw", "raw": "{\n  \"goodsId\": {{orderGoodsId}},\n  \"remark\": \"Postman测试下单\"\n}", "options": {"raw": {"language": "json"}}},
             "url": "{{baseUrl}}/api/v1/orders"
           }
         },
@@ -269,7 +315,7 @@
           "request": {
             "method": "POST",
             "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{token}}"}],
-            "body": {"mode": "raw", "raw": "{\n  \"goodsId\": 1\n}", "options": {"raw": {"language": "json"}}},
+            "body": {"mode": "raw", "raw": "{\n  \"goodsId\": {{ownGoodsId}}\n}", "options": {"raw": {"language": "json"}}},
             "url": "{{baseUrl}}/api/v1/orders"
           }
         },
