@@ -13,19 +13,19 @@ spring:
 mybatis:
   # Mapper.xml 扫描路径（接口与 SQL 分离）
   mapper-locations: classpath:mapper/*.xml
-  # 实体类别名包：XML 中可直接写类名
+  # XML 中可直接写类名
   type-aliases-package: com.example.cruddemo3.entity
   configuration:
     # 下划线转驼峰：product_name -> productName
     map-underscore-to-camel-case: true
 
-# PageHelper 分页插件：SQL 里不再写 LIMIT，由插件拦截后自动拼接
+# PageHelper 分页插件
 pagehelper:
   # 指定数据库方言，明确用 MySQL 的 LIMIT 语法
   helper-dialect: mysql
   # 页码合理化：pageNum<1 查第一页，pageNum 超出总页数查最后一页
   reasonable: true
-  # 支持从方法参数中自动识别分页参数（本项目用 startPage，显式传参，这里保留兼容）
+  # 支持从方法参数中自动识别分页参数
   support-methods-arguments: true
   params: count=countSql
 
