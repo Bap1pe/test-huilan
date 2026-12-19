@@ -55,8 +55,7 @@ src/main/java/com/example/cruddemo3/
 
 src/main/resources/
 ├── application.yml                端口、数据源、MyBatis、PageHelper、JWT 配置
-├── mapper/*.xml                   四个 Mapper 的 SQL
-└── static/index.html              手工自测页面
+└── mapper/*.xml                   四个 Mapper 的 SQL
 ```
 
 ## 五、接口清单
@@ -123,14 +122,12 @@ PageInfo<Goods> pageInfo = new PageInfo<>(list);  // 取 total 与实际页码
 
    脚本幂等，重复执行不会产生重复数据；内含 2 个演示用户、4 个商品、4 个标签。
 
-2. IDEA 打开本项目，运行 `Cruddemo3Application`（或 `./mvnw spring-boot:run`），端口 `8082`。
+2. IDEA 打开本项目，运行 `Cruddemo3Application`（或 `mvn spring-boot:run`），端口 `8082`。
 
-3. 自测页面：浏览器打开 http://localhost:8082/index.html
-
-4. 在线 API 文档（Knife4j）：http://localhost:8082/doc.html
+3. 在线 API 文档（Knife4j）：http://localhost:8082/doc.html
    登录后点右上角 Authorize 填入 Token，之后所有接口自动携带。
 
-5. 跨域验证（考核要求）：用 VSCode Live Server（端口 5500）打开 `docs/cors-test.html`，
+4. 跨域验证（考核要求）：用 VSCode Live Server（端口 5500）打开 `docs/cors-test.html`，
    即页面来源为 `http://127.0.0.1:5500`，点击按钮请求后端，无跨域错误即为通过。
 
 ## 九、演示账号
@@ -179,7 +176,7 @@ curl -i -X OPTIONS http://localhost:8082/api/v1/goods \
 
 ## 十一、接口测试证据（正常场景 + 异常场景）
 
-考核原文"接口测试，需覆盖正常场景与异常场景"，项目提供三层测试证据。
+考核原文"接口测试，需覆盖正常场景与异常场景"，项目提供两层测试证据。
 
 ### 1. 自动化接口测试（MockMvc，无需数据库，随时可跑）
 
@@ -196,7 +193,7 @@ curl -i -X OPTIONS http://localhost:8082/api/v1/goods \
 另有工具类测试：`PhoneValidatorTest`（3 项）、`JwtUtilTest`（3 项）。运行：
 
 ```bash
-./mvnw test
+mvn test
 ```
 
 实测结果：**Tests run: 29, Failures: 0, Errors: 0, Skipped: 0**。
@@ -209,15 +206,9 @@ curl -i -X OPTIONS http://localhost:8082/api/v1/goods \
 
 导入方式：Postman → Import → 选择该文件。
 
-### 3. IDEA HTTP Client 文件（无需 Postman）
+### 3. 跨域验证页面
 
-项目根目录 `api-tests.http`：23 个请求，编号 1~23，覆盖同样的正常/异常场景；第 1 个登录请求执行后会自动把 Token 保存到全局变量 `{{token}}`，发布商品请求会自动保存 `{{goodsId}}`。
-
-使用方式：IDEA 打开文件 → 点请求左侧绿色三角 Run（或右键 Run）。
-
-### 4. 页面验证
-
-`docs/cors-test.html`（5500 端口）验证跨域；后端 `static/index.html` 提供快速手工自测入口。
+`docs/cors-test.html` 用 VSCode Live Server 以 5500 端口打开，页面通过 `fetch` 调用后端接口，无跨域报错即通过。
 
 ## 十二、考核点对照
 
@@ -233,7 +224,7 @@ curl -i -X OPTIONS http://localhost:8082/api/v1/goods \
 | `<resultMap>` 复杂结果集映射 | `GoodsMapper.xml`、`OrderMapper.xml` |
 | JWT 拦截器鉴权（Authorization: Bearer） | `security/JwtUtil.java`、`JwtInterceptor.java` |
 | Knife4j API 文档 | `config/OpenApiConfig.java`，启动后访问 `/doc.html` |
-| 接口测试（正常 + 异常场景） | 第十一节：`ApiInterfaceTest`（23 用例）+ Postman 集合（28 请求）+ `api-tests.http`（23 请求） |
+| 接口测试（正常 + 异常场景） | 第十一节：`ApiInterfaceTest`（29 个自动化用例）+ Postman 集合（28 个请求） |
 | 分页 + 动态条件筛选（进阶） | `GoodsServiceImpl.page()` + `GoodsMapper.xml` selectPage（PageHelper） |
 | DTO 解耦（进阶） | `dto/` 包，含 `@NotBlank` / `@Size` / `@DecimalMin` 校验 |
 | 并发控制（进阶） | `GoodsMapper.xml` markSold 条件更新，靠行锁避免商品被重复售出 |

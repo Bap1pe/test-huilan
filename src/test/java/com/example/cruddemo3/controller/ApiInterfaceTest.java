@@ -49,8 +49,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * 接口层自动化测试：通过 MockMvc 直接调用真实 Controller / 拦截器 / 全局异常处理器 / 校验框架，
  * 覆盖正常场景与异常场景（Service 用 MockBean 隔离，不依赖数据库，可随时运行）。
  *
- * 同时提供 Postman 集合（postman/cruddemo3.postman_collection.json）与
- * IDEA HTTP Client 文件（api-tests.http）用于连接真实数据库的端到端手工测试。
+ * 同时提供 Postman 集合（postman/cruddemo3.postman_collection.json）用于连接真实数据库的端到端手工测试。
  */
 @SpringBootTest
 @AutoConfigureMockMvc
