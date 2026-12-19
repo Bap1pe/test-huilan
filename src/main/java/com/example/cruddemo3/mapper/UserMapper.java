@@ -4,9 +4,6 @@ import com.example.cruddemo3.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-/**
- * 用户 Mapper：接口设计与 SQL 实现分离，SQL 见 resources/mapper/UserMapper.xml
- */
 @Mapper
 public interface UserMapper {
 

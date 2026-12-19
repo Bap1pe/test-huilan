@@ -6,9 +6,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-/**
- * 商品 Mapper：接口设计与 SQL 实现分离，SQL 见 resources/mapper/GoodsMapper.xml
- */
+
 @Mapper
 public interface GoodsMapper {
 

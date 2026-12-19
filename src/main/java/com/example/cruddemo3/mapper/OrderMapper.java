@@ -5,9 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-/**
- * 订单 Mapper：接口设计与 SQL 实现分离，SQL 见 resources/mapper/OrderMapper.xml
- */
+
 @Mapper
 public interface OrderMapper {
 

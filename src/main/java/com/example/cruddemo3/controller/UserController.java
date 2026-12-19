@@ -18,9 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 用户接口：演示 @Phone 注解作用于方法参数（类上需 @Validated 才能触发参数级校验）。
- */
+
 @Tag(name = "用户管理", description = "用户信息查询与手机号修改")
 @RestController
 @RequestMapping("/api/v1/users")

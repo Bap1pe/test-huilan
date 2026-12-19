@@ -23,16 +23,15 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** 业务错误（Service 层抛出的 BusinessException） */
+
     @ExceptionHandler(BusinessException.class)
     public Result<Void> handleBusiness(BusinessException e) {
         return Result.error(e.getCode(), e.getMessage());
     }
 
-    /**
-     * 参数校验 / 绑定失败：返回字段级提示。
-     * MethodArgumentNotValidException 继承自 BindException，请求体校验与 @ModelAttribute 绑定失败
-     * （Spring 6 同样抛 MethodArgumentNotValidException）都由这一个方法覆盖，无需再单独处理 BindException。
+    /*
+      参数校验 / 绑定失败：返回字段级提示。
+      MethodArgumentNotValidException 继承自 BindException，请求体校验与 @ModelAttribute 绑定失败
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Result<Void> handleValid(MethodArgumentNotValidException e) {
@@ -42,7 +41,6 @@ public class GlobalExceptionHandler {
         return Result.error(400, msg);
     }
 
-    /** {@code @Validated} 配合方法参数上的 {@code @Phone} / {@code @NotBlank} 校验失败 */
     @ExceptionHandler(ConstraintViolationException.class)
     public Result<Void> handleConstraint(ConstraintViolationException e) {
         String msg = e.getConstraintViolations().stream().findFirst()
@@ -51,19 +49,19 @@ public class GlobalExceptionHandler {
         return Result.error(400, msg);
     }
 
-    /** 请求体 JSON 解析失败 */
+    /* 请求体 JSON 解析失败 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public Result<Void> handleNotReadable() {
         return Result.error(400, "请求体格式错误，请检查 JSON 格式");
     }
 
-    /** 参数类型不匹配 / 缺少参数 */
+    /* 参数类型不匹配或者缺少参数 */
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
     public Result<Void> handleParamType() {
         return Result.error(400, "请求参数类型或格式不正确");
     }
 
-    /** 系统错误兜底：记录日志但不向客户端暴露堆栈 */
+    /* 系统错误兜底：记录日志但不向客户端暴露堆栈 */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception e) {
         log.error("系统异常", e);

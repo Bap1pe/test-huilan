@@ -3,10 +3,8 @@ package com.example.cruddemo3.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 
-/**
- * 商品分页查询条件（动态条件筛选 + 分页）。
- * 分页本身交给 PageHelper：本类只承载页码、每页条数和业务筛选条件，
- * 不再自己计算 offset / limit。
+/*
+分页查询
  */
 @Schema(description = "商品分页查询条件")
 public class GoodsQueryRequest {

@@ -21,9 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 商品接口：RESTful 风格。
- * GET 可游客访问；POST / PUT / DELETE 需在 Header 携带 Authorization: Bearer <token>。
+/*
+ *GET 可游客访问；POST / PUT / DELETE 需在 Header 携带 Authorization: Bearer <token>。
  */
 @Tag(name = "商品管理", description = "商品的查询、发布、更新、删除")
 @RestController

@@ -4,8 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
-/**
- * 分页结果。
+/*
+ 分页结果。
  */
 @Schema(description = "分页结果")
 public class PageResult<T> {

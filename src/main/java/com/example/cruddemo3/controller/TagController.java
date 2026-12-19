@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 标签接口：返回类型为实体类，用全限定名引用以避免与 Swagger 的 @Tag 注解重名。
+/*
+ 标签接口：返回类型为实体类，用全限定名引用以避免与 Swagger 的 @Tag 注解重名。
  */
 @Tag(name = "标签管理", description = "商品标签列表")
 @RestController

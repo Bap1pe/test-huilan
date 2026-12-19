@@ -9,11 +9,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * 自定义手机号校验注解：
- * - 可作用于字段和方法参数；
- * - 支持自定义校验失败提示信息（默认“手机号格式不正确”）；
- * - 校验逻辑：11 位数字，且以 13/14/15/17/18/19 开头。
+/*
+ 1 自定义手机号校验注解：
+ 2 - 可作用于字段和方法参数；3- 支持自定义校验失败提示信息（默认“手机号格式不正确”）；
+ 4- 校验逻辑：11 位数字，且以 13/14/15/17/18/19 开头。
  */
 @Documented
 @Target({ElementType.FIELD, ElementType.PARAMETER})

@@ -8,9 +8,6 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * JWT 工具类：无状态认证，Token 中携带用户名信息。
- */
 @Component
 public class JwtUtil {
 

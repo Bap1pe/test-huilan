@@ -10,9 +10,9 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-/**
- * 鉴权拦截器：请求进入业务处理前校验 Authorization: Bearer <token>。
- * 商品浏览（GET /api/v1/goods 相关）无需登录，其余接口均需携带 Token。
+/*
+  请求进入业务处理前校验 Authorization: Bearer <token>。
+  商品浏览（GET /api/v1/goods 相关）无需登录，其余接口均需携带 Token。
  */
 @Component
 public class JwtInterceptor implements HandlerInterceptor {

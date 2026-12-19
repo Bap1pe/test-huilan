@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
-/**
- * 用户实体，属性与 t_user 表字段一一对应。
+/*
+  用户实体，属性与 t_user 表字段一一对应。
  */
 @Schema(description = "用户实体")
 public class User {

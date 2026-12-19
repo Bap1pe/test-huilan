@@ -3,9 +3,9 @@ package com.example.cruddemo3.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-/**
- * 手机号校验器：11 位数字，且以 13/14/15/17/18/19 开头。
- * 允许为空（是否必填由 @NotBlank 等注解控制）。
+/*
+ 手机号校验器：11 位数字，且以 13/14/15/17/18/19 开头。
+  允许为空（是否必填由 @NotBlank 等注解控制）。
  */
 public class PhoneValidator implements ConstraintValidator<Phone, String> {
 

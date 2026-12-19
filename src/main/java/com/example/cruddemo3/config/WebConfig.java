@@ -6,8 +6,8 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Web 配置：全局 CORS + JWT 拦截器注册。
+/*
+  Web 配置：全局 CORS + JWT 拦截器注册。
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -18,8 +18,8 @@ public class WebConfig implements WebMvcConfigurer {
         this.jwtInterceptor = jwtInterceptor;
     }
 
-    /**
-     * 全局 CORS 配置：前端运行在 http://127.0.0.1:5500
+    /*
+     全局 CORS 配置：前端运行在 http://127.0.0.1:5500
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {

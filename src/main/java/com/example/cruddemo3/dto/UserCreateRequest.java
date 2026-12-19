@@ -5,8 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/**
- * 注册请求：演示 @Phone 注解作用于字段，使用默认提示“手机号格式不正确”。
+/*
+ 注册请求默认提示“手机号格式不正确”。
  */
 @Schema(description = "用户注册请求")
 public class UserCreateRequest {

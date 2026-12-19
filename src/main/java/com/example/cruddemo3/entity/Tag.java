@@ -2,8 +2,8 @@ package com.example.cruddemo3.entity;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * 标签实体，与 t_tag 表字段一一对应。
+/*
+ 标签实体，与 t_tag 表字段一一对应。
  */
 @Schema(description = "商品标签实体")
 public class Tag {

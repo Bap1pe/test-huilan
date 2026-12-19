@@ -4,9 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 订单实体，与 t_order 表字段一一对应；
- * buyer / goods 来自关联查询（resultMap 映射）。
+/*
+ 订单实体，与 t_order 表字段一一对应；
  */
 @Schema(description = "订单实体")
 public class Order {

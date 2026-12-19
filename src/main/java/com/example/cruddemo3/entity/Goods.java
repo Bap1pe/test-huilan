@@ -5,18 +5,17 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * 商品实体，属性与 t_goods 表字段一一对应；
- * seller / tags 来自关联查询（resultMap 复杂结果集映射）。
+/*
+ 与 t_goods 表字段一一对应；
  */
 @Schema(description = "商品实体")
 public class Goods {
 
-    /** 商品状态：在售 */
+    /* 商品状态：在售 */
     public static final int STATUS_ON_SALE = 0;
-    /** 商品状态：已售 */
+    /* 商品状态：已售 */
     public static final int STATUS_SOLD = 1;
-    /** 商品状态：已下架 */
+    /* 商品状态：已下架 */
     public static final int STATUS_OFF_SHELF = 2;
 
     @Schema(description = "商品ID")
